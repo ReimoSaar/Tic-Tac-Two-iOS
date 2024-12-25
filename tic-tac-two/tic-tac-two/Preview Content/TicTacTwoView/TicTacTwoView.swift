@@ -1,10 +1,5 @@
 import SwiftUI
 
-enum Player: String {
-    case x = "X"
-    case o = "O"
-}
-
 struct TicTacTwoView: View {
 
     @State private var currentPlayer: Player = .x
@@ -15,6 +10,8 @@ struct TicTacTwoView: View {
     @State private var winningCells: Set<[Int]> = []
     @State private var gridStartX: Int = 1
     @State private var gridStartY: Int = 1
+    @State private var selectedGamePieceX: Int? = nil
+    @State private var selectedGamePieceY: Int? = nil
     
     init() {
         
@@ -24,9 +21,6 @@ struct TicTacTwoView: View {
         VStack {
             Text("Tic-Tac-Toe")
                 .font(.largeTitle)
-                .padding(.vertical)
-
-            Spacer()
 
             if winner == nil && !isDraw {
                 Text("Player \(currentPlayer.rawValue.uppercased())'s turn")
@@ -42,42 +36,44 @@ struct TicTacTwoView: View {
                 HStack() {
                     ForEach(0..<5) { column in
                         VStack(spacing: 0) {
-                            Button(
-                                action: {
-                                    if board[row][column] == nil {
-                                        board[row][column] = currentPlayer
-                                        currentPlayer =
-                                        currentPlayer == .x ? .o : .x
-                                        checkForWinner()
-                                    }
-                                },
-                                label: {
-                                    ZStack {
-                                        RoundedRectangle(cornerRadius: 10)
-                                            .foregroundColor(
-                                                currentColor(row, column)
-                                            )
-                                            .frame(width: 70, height: 70)
-                                            .shadow(radius: 5)
-                                        Text(board[row][column]?.rawValue ?? " ")
-                                            .font(.largeTitle)
-                                            .frame(width: 70, height: 70)
-                                            .foregroundColor(.white)
-                                    }.padding(0)
-                                }
-                            )
-                            .disabled(board[row][column] != nil || winner != nil)
-                            .scaleEffect(
-                                winningCells.contains([row, column]) ? 1.2 : 1.0
-                            )
-                            .animation(
-                                .easeInOut(duration: 1),
-                                value: winningCells.contains([row, column])
+                            BoardTileView(
+                                checkForWinner: { self.checkForWinner() },
+                                switchCurrentPlayer: { self.switchCurrentPlayer() },
+                                isMinGamePieceCountReached: { self.isMinGamePieceCountReached() },
+                                isMaxGamePieceCountReached: { self.isMaxGamePieceCountReached() },
+                                winner: winner,
+                                x: column,
+                                y: row,
+                                gridStartX: gridStartX,
+                                gridStartY: gridStartY,
+                                board: $board,
+                                currentPlayer: $currentPlayer,
+                                winningCells: $winningCells,
+                                selectedGamePieceX: $selectedGamePieceX,
+                                selectedGamePieceY: $selectedGamePieceY
                             )
                         }
                     }
                 }
             }
+            VStack() {
+                HStack() {
+                    GridMoveButtonView(text: "UL", moveGridX: -1, moveGridY: -1, gridStartX: $gridStartX, gridStartY: $gridStartY)
+                    GridMoveButtonView(text: "U", moveGridX: 0, moveGridY: -1, gridStartX: $gridStartX, gridStartY: $gridStartY)
+                    GridMoveButtonView(text: "UR", moveGridX: 1, moveGridY: -1, gridStartX: $gridStartX, gridStartY: $gridStartY)
+                }
+                HStack() {
+                    GridMoveButtonView(text: "L", moveGridX: -1, moveGridY: 0, gridStartX: $gridStartX, gridStartY: $gridStartY)
+                    Spacer()
+                        .frame(width: 75)
+                    GridMoveButtonView(text: "R", moveGridX: 1, moveGridY: 0, gridStartX: $gridStartX, gridStartY: $gridStartY)
+                }.frame(width: 260)
+                HStack() {
+                    GridMoveButtonView(text: "DL", moveGridX: -1, moveGridY: 1, gridStartX: $gridStartX, gridStartY: $gridStartY)
+                    GridMoveButtonView(text: "D", moveGridX: 0, moveGridY: 1, gridStartX: $gridStartX, gridStartY: $gridStartY)
+                    GridMoveButtonView(text: "DR", moveGridX: 1, moveGridY: 1, gridStartX: $gridStartX, gridStartY: $gridStartY)
+                }
+            }.padding(.top, 20)
 
             Spacer()
 
@@ -110,6 +106,11 @@ struct TicTacTwoView: View {
         }
 
         .padding()
+    }
+    
+    func moveGrid(x: Int, y: Int) {
+        gridStartX+=x
+        gridStartY+=y
     }
 
     func checkForWinner() {
@@ -165,21 +166,34 @@ struct TicTacTwoView: View {
 
     func resetGame() {
         currentPlayer = .x
-        board =
-            Array(repeating: Array(repeating: nil, count: 3), count: 3)
+        board = Array(repeating: Array(repeating: nil, count: 5), count: 5)
         winner = nil
         isDraw = false
         winningCells = []
     }
-
-    func currentColor(_ row: Int, _ col: Int) -> Color {
-        return
-            switch board[row][col]
-        {
-        case .x: .red
-        case .o: .blue
-        case nil: .gray
+    
+    func switchCurrentPlayer() {
+        currentPlayer = currentPlayer == .x ? .o : .x
+    }
+    
+    func getPlacedGamePieceCount() -> Int {
+        var count: Int = 0
+        board.forEach { column in
+            column.forEach { gamePiece in
+                if gamePiece == currentPlayer {
+                    count+=1
+                }
+            }
         }
+        return count
+    }
+    
+    func isMinGamePieceCountReached() -> Bool {
+        return getPlacedGamePieceCount() >= 2
+    }
+    
+    func isMaxGamePieceCountReached() -> Bool {
+        return getPlacedGamePieceCount() >= 4
     }
 }
 
