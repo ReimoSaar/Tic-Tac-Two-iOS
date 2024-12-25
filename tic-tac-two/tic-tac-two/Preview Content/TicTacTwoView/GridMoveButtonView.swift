@@ -1,7 +1,11 @@
 import SwiftUI
 
 struct GridMoveButtonView: View {
+    let checkForWinner: () -> Void
+    let switchCurrentPlayer: () -> Void
+    let isMinGamePieceCountReached: Bool
     let text: String
+    let enabled: Bool
     let moveGridX: Int
     let moveGridY: Int
     
@@ -26,18 +30,20 @@ struct GridMoveButtonView: View {
                         .foregroundColor(.white)
                 }.padding(0)
             }
-        ).disabled(!isEnabled())
+        ).disabled(!isEnabled() || !enabled)
     }
     
     func moveGrid() {
         gridStartX+=moveGridX
         gridStartY+=moveGridY
+        checkForWinner()
+        switchCurrentPlayer()
     }
     
     func isEnabled() -> Bool {
         let gridStartXAfterMove = gridStartX + moveGridX
         let gridStartYAfterMove = gridStartY + moveGridY
-        return gridStartXAfterMove >= 0 && gridStartXAfterMove <= 2 &&
+        return isMinGamePieceCountReached && gridStartXAfterMove >= 0 && gridStartXAfterMove <= 2 &&
         gridStartYAfterMove >= 0 && gridStartYAfterMove <= 2
     }
 }

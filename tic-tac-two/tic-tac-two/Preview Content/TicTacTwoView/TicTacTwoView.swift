@@ -19,7 +19,7 @@ struct TicTacTwoView: View {
 
     var body: some View {
         VStack {
-            Text("Tic-Tac-Toe")
+            Text("Tic-Tac-Two")
                 .font(.largeTitle)
 
             if winner == nil && !isDraw {
@@ -58,20 +58,20 @@ struct TicTacTwoView: View {
             }
             VStack() {
                 HStack() {
-                    GridMoveButtonView(text: "UL", moveGridX: -1, moveGridY: -1, gridStartX: $gridStartX, gridStartY: $gridStartY)
-                    GridMoveButtonView(text: "U", moveGridX: 0, moveGridY: -1, gridStartX: $gridStartX, gridStartY: $gridStartY)
-                    GridMoveButtonView(text: "UR", moveGridX: 1, moveGridY: -1, gridStartX: $gridStartX, gridStartY: $gridStartY)
+                    GridMoveButtonView(checkForWinner: checkForWinner, switchCurrentPlayer: switchCurrentPlayer, isMinGamePieceCountReached: isMinGamePieceCountReached(), text: "UL", enabled: !isGameWon(), moveGridX: -1, moveGridY: -1, gridStartX: $gridStartX, gridStartY: $gridStartY)
+                    GridMoveButtonView(checkForWinner: checkForWinner, switchCurrentPlayer: switchCurrentPlayer, isMinGamePieceCountReached: isMinGamePieceCountReached(), text: "U", enabled: !isGameWon(), moveGridX: 0, moveGridY: -1, gridStartX: $gridStartX, gridStartY: $gridStartY)
+                    GridMoveButtonView(checkForWinner: checkForWinner, switchCurrentPlayer: switchCurrentPlayer, isMinGamePieceCountReached: isMinGamePieceCountReached(), text: "UR", enabled: !isGameWon(), moveGridX: 1, moveGridY: -1, gridStartX: $gridStartX, gridStartY: $gridStartY)
                 }
                 HStack() {
-                    GridMoveButtonView(text: "L", moveGridX: -1, moveGridY: 0, gridStartX: $gridStartX, gridStartY: $gridStartY)
+                    GridMoveButtonView(checkForWinner: checkForWinner, switchCurrentPlayer: switchCurrentPlayer, isMinGamePieceCountReached: isMinGamePieceCountReached(), text: "L", enabled: !isGameWon(), moveGridX: -1, moveGridY: 0, gridStartX: $gridStartX, gridStartY: $gridStartY)
                     Spacer()
                         .frame(width: 75)
-                    GridMoveButtonView(text: "R", moveGridX: 1, moveGridY: 0, gridStartX: $gridStartX, gridStartY: $gridStartY)
+                    GridMoveButtonView(checkForWinner: checkForWinner, switchCurrentPlayer: switchCurrentPlayer, isMinGamePieceCountReached: isMinGamePieceCountReached(), text: "R", enabled: !isGameWon(), moveGridX: 1, moveGridY: 0, gridStartX: $gridStartX, gridStartY: $gridStartY)
                 }.frame(width: 260)
                 HStack() {
-                    GridMoveButtonView(text: "DL", moveGridX: -1, moveGridY: 1, gridStartX: $gridStartX, gridStartY: $gridStartY)
-                    GridMoveButtonView(text: "D", moveGridX: 0, moveGridY: 1, gridStartX: $gridStartX, gridStartY: $gridStartY)
-                    GridMoveButtonView(text: "DR", moveGridX: 1, moveGridY: 1, gridStartX: $gridStartX, gridStartY: $gridStartY)
+                    GridMoveButtonView(checkForWinner: checkForWinner, switchCurrentPlayer: switchCurrentPlayer, isMinGamePieceCountReached: isMinGamePieceCountReached(), text: "DL", enabled: !isGameWon(), moveGridX: -1, moveGridY: 1, gridStartX: $gridStartX, gridStartY: $gridStartY)
+                    GridMoveButtonView(checkForWinner: checkForWinner, switchCurrentPlayer: switchCurrentPlayer, isMinGamePieceCountReached: isMinGamePieceCountReached(), text: "D", enabled: !isGameWon(), moveGridX: 0, moveGridY: 1, gridStartX: $gridStartX, gridStartY: $gridStartY)
+                    GridMoveButtonView(checkForWinner: checkForWinner, switchCurrentPlayer: switchCurrentPlayer, isMinGamePieceCountReached: isMinGamePieceCountReached(), text: "DR", enabled: !isGameWon(), moveGridX: 1, moveGridY: 1, gridStartX: $gridStartX, gridStartY: $gridStartY)
                 }
             }.padding(.top, 20)
 
@@ -114,54 +114,38 @@ struct TicTacTwoView: View {
     }
 
     func checkForWinner() {
-        // rows
-        for row in 0..<3 {
-            if let player = board[row][0],
-                player == board[row][1],
-                player == board[row][2]
-            {
-                winner = player
-                winningCells = Set([[row, 0], [row, 1], [row, 2]])
-                return
+        var xWon: Bool = false
+        var oWon: Bool = false
+        var winPatterns: [Set<[Int]>] = []
+        for row in gridStartX..<gridStartX + 3 {
+            winPatterns.append(Set([[row, gridStartY], [row, gridStartY + 1], [row, gridStartY + 2]]))
+        }
+        for col in gridStartY..<gridStartY + 3 {
+            winPatterns.append(Set([[gridStartX, col], [gridStartX + 1, col], [gridStartX + 2, col]]))
+        }
+        winPatterns.append(Set([[gridStartX, gridStartY], [gridStartX + 1, gridStartY + 1], [gridStartX + 2, gridStartY + 2]]))
+        winPatterns.append(Set([[gridStartX, gridStartY + 2], [gridStartX + 1, gridStartY + 1], [gridStartX + 2, gridStartY]]))
+        
+        
+        for pattern in winPatterns {
+            if !xWon && pattern.allSatisfy({ board[$0[0]][$0[1]] == .x }) {
+                xWon = true
+            }
+            if !oWon && pattern.allSatisfy({ board[$0[0]][$0[1]] == .o }) {
+                oWon = true
+            }
+            if xWon && oWon {
+                break
             }
         }
-
-        // columns
-        for col in 0..<3 {
-            if let player = board[0][col],
-                player == board[1][col],
-                player == board[2][col]
-            {
-                winner = player
-                winningCells = Set([[0, col], [1, col], [2, col]])
-                return
-            }
-        }
-
-        // diag1
-        if let player = board[0][0],
-            player == board[1][1],
-            player == board[2][2]
-        {
-            winner = player
-            winningCells = Set([[0, 0], [1, 1], [2, 2]])
-            return
-        }
-
-        // diag2
-        if let player = board[0][2],
-            player == board[1][1],
-            player == board[2][0]
-        {
-            winner = player
-            winningCells = Set([[0, 2], [1, 1], [2, 0]])
-            return
-        }
-
-        if !board.flatMap({ $0 }).contains(nil) {
+        
+        if xWon && oWon {
             isDraw = true
+        } else if xWon {
+            winner = .x
+        } else if oWon {
+            winner = .o
         }
-
     }
 
     func resetGame() {
@@ -170,6 +154,8 @@ struct TicTacTwoView: View {
         winner = nil
         isDraw = false
         winningCells = []
+        gridStartX = 1
+        gridStartY = 1
     }
     
     func switchCurrentPlayer() {
@@ -194,6 +180,10 @@ struct TicTacTwoView: View {
     
     func isMaxGamePieceCountReached() -> Bool {
         return getPlacedGamePieceCount() >= 4
+    }
+    
+    func isGameWon() -> Bool {
+        return winner != nil || isDraw
     }
 }
 
