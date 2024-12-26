@@ -1,6 +1,7 @@
 import SwiftUI
 
 struct GridMoveButtonView: View {
+    let isValidGridMove: (_ gridMoveX: Int, _ gridMoveY: Int) -> Bool
     let checkForWinner: () -> Void
     let switchCurrentPlayer: () -> Void
     let isMinGamePieceCountReached: Bool
@@ -41,9 +42,6 @@ struct GridMoveButtonView: View {
     }
     
     func isEnabled() -> Bool {
-        let gridStartXAfterMove = gridStartX + moveGridX
-        let gridStartYAfterMove = gridStartY + moveGridY
-        return isMinGamePieceCountReached && gridStartXAfterMove >= 0 && gridStartXAfterMove <= 2 &&
-        gridStartYAfterMove >= 0 && gridStartYAfterMove <= 2
+        return isMinGamePieceCountReached && isValidGridMove(moveGridX, moveGridY)
     }
 }

@@ -5,7 +5,8 @@ struct BoardTileView: View {
     let switchCurrentPlayer: () -> Void
     let isMinGamePieceCountReached: () -> Bool
     let isMaxGamePieceCountReached: () -> Bool
-    let winner: Player?
+    let isBotMove: () -> Bool
+    let isGameWon: () -> Bool
     let x: Int
     let y: Int
     let gridStartX: Int
@@ -13,7 +14,6 @@ struct BoardTileView: View {
     
     @Binding var board: [[Player?]]
     @Binding var currentPlayer: Player
-    @Binding var winningCells: Set<[Int]>
     @Binding var selectedGamePieceX: Int?
     @Binding var selectedGamePieceY: Int?
     
@@ -37,14 +37,7 @@ struct BoardTileView: View {
                 }.padding(0)
             }
         )
-        .disabled(winner != nil)
-        .scaleEffect(
-            winningCells.contains([x, y]) ? 1.2 : 1.0
-        )
-        .animation(
-            .easeInOut(duration: 1),
-            value: winningCells.contains([x, y])
-        )
+        .disabled(isGameWon() || isBotMove())
     }
     
     func currentColor(_ row: Int, _ col: Int) -> Color {
@@ -72,7 +65,6 @@ struct BoardTileView: View {
     }
     
     func setGamePiece() {
-        print(isMaxGamePieceCountReached())
         if board[x][y] == nil && isInGrid() {
             if (selectedGamePieceX != nil && selectedGamePieceY != nil) {
                 board[selectedGamePieceX!][selectedGamePieceY!] = nil

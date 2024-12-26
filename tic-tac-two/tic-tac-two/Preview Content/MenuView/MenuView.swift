@@ -27,9 +27,9 @@ struct MenuView: View {
                     MenuButtonView(action: {menuState = .menuSettings}, text: "Settings")
                     MenuButtonView(action: {menuState = .menuLeaderboard}, text: "Leaderboard")
                 case .menuNewGame:
-                    RedirectButtonView(text: "Player vs Player")
-                    RedirectButtonView(text: "Player vs Ai")
-                    RedirectButtonView(text: "Ai vs Ai")
+                    RedirectButtonView(text: "Player vs Player", gameType: .singlePlayer)
+                    RedirectButtonView(text: "Player vs Ai", gameType: .playerVsAi)
+                    RedirectButtonView(text: "Ai vs Ai", gameType: .aiVsAi)
                 case .menuLoadGame:
                     Text("Load game")
                 case .menuSettings:
@@ -61,19 +61,14 @@ struct MenuView: View {
         }
     }
     
-    func createNewGame(gameType: GameType) {
-        
-    }
-    
     struct RedirectButtonView: View {
         let text: String
+        let gameType: GameType
         
         var body: some View {
             Button(action: {}, label: {
-                NavigationLink(destination: TicTacTwoView(), label: {
-                    //Button(action: {}, label: {
+                NavigationLink(destination: TicTacTwoView(gameType: gameType), label: {
                     MenuButtonContentView(text: text)
-                    //})
                 })
             })
         }
