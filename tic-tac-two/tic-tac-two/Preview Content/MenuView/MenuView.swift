@@ -3,6 +3,8 @@ import SwiftData
 
 struct MenuView: View {
     @Environment(\.modelContext) private var modelContext
+    @Environment(\.verticalSizeClass) var verticalSizeClass
+    
     @Query private var saveGames: [SaveGame]
     
     @State var menuState: MenuState = .menuInitial
@@ -19,11 +21,11 @@ struct MenuView: View {
                     .font(.largeTitle)
                     .frame(alignment: .topLeading)
                 Spacer()
-                    .frame(height: 40)
+                    .frame(height: verticalSizeClass == .regular ? 40 : 10)
                 Text(getHeaderText())
                     .font(.title)
                 Spacer()
-                    .frame(height: 100)
+                    .frame(height: verticalSizeClass == .regular ? 100 : 10)
                 switch menuState {
                 case .menuInitial:
                     MenuButtonView(action: {menuState = .menuNewGame}, text: "New Game")
