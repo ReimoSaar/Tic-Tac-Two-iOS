@@ -1,17 +1,26 @@
 import SwiftUI
 
 struct TicTacTwoView: View {
+    @Environment(\.modelContext) private var modelContext
+    
     let gameType: GameType
     
-    @State var currentPlayer: Player = .x
-    @State var board: [[Player?]] =
-    Array(repeating: Array(repeating: nil, count: 5), count: 5)
-    @State var gridStartX: Int = 1
-    @State var gridStartY: Int = 1
+    @State var currentPlayer: Player
+    @State var board: [[Player?]]
+    @State var gridStartX: Int
+    @State var gridStartY: Int
     @State private var winner: Player?
     @State private var isDraw: Bool = false
     @State private var selectedGamePieceX: Int? = nil
     @State private var selectedGamePieceY: Int? = nil
+    
+    init(gameType: GameType, saveGame: SaveGame? = nil) {
+        self.gameType = saveGame?.gameType ?? gameType
+        self.board = saveGame?.board ?? Array(repeating: Array(repeating: nil, count: 5), count: 5)
+        self.currentPlayer = saveGame?.currentPlayer ?? .x
+        self.gridStartX = saveGame?.gridStartX ?? 1
+        self.gridStartY = saveGame?.gridStartY ?? 1
+    }
     
     var body: some View {
         return VStack {
@@ -56,20 +65,20 @@ struct TicTacTwoView: View {
             if !isBotMove() || isGameWon() {
                 VStack() {
                     HStack() {
-                        GridMoveButtonView(isValidGridMove: isValidGridMove, checkForWinner: checkForWinner, switchCurrentPlayer: switchCurrentPlayer, isMinGamePieceCountReached: isMinGamePieceCountReached(), text: "UL", enabled: !isGameWon() || isBotMove(), moveGridX: -1, moveGridY: -1, gridStartX: $gridStartX, gridStartY: $gridStartY)
-                        GridMoveButtonView(isValidGridMove: isValidGridMove, checkForWinner: checkForWinner, switchCurrentPlayer: switchCurrentPlayer, isMinGamePieceCountReached: isMinGamePieceCountReached(), text: "U", enabled: !isGameWon() || isBotMove(), moveGridX: 0, moveGridY: -1, gridStartX: $gridStartX, gridStartY: $gridStartY)
-                        GridMoveButtonView(isValidGridMove: isValidGridMove, checkForWinner: checkForWinner, switchCurrentPlayer: switchCurrentPlayer, isMinGamePieceCountReached: isMinGamePieceCountReached(), text: "UR", enabled: !isGameWon() || isBotMove(), moveGridX: 1, moveGridY: -1, gridStartX: $gridStartX, gridStartY: $gridStartY)
+                        GridMoveButtonView(isValidGridMove: isValidGridMove, checkForWinner: checkForWinner, switchCurrentPlayer: switchCurrentPlayer, isMinGamePieceCountReached: isMinGamePieceCountReached(), text: "UL", enabled: !isGameWon() && !isBotMove(), moveGridX: -1, moveGridY: -1, gridStartX: $gridStartX, gridStartY: $gridStartY)
+                        GridMoveButtonView(isValidGridMove: isValidGridMove, checkForWinner: checkForWinner, switchCurrentPlayer: switchCurrentPlayer, isMinGamePieceCountReached: isMinGamePieceCountReached(), text: "U", enabled: !isGameWon() && !isBotMove(), moveGridX: 0, moveGridY: -1, gridStartX: $gridStartX, gridStartY: $gridStartY)
+                        GridMoveButtonView(isValidGridMove: isValidGridMove, checkForWinner: checkForWinner, switchCurrentPlayer: switchCurrentPlayer, isMinGamePieceCountReached: isMinGamePieceCountReached(), text: "UR", enabled: !isGameWon() && !isBotMove(), moveGridX: 1, moveGridY: -1, gridStartX: $gridStartX, gridStartY: $gridStartY)
                     }
                     HStack() {
-                        GridMoveButtonView(isValidGridMove: isValidGridMove, checkForWinner: checkForWinner, switchCurrentPlayer: switchCurrentPlayer, isMinGamePieceCountReached: isMinGamePieceCountReached(), text: "L", enabled: !isGameWon() || isBotMove(), moveGridX: -1, moveGridY: 0, gridStartX: $gridStartX, gridStartY: $gridStartY)
+                        GridMoveButtonView(isValidGridMove: isValidGridMove, checkForWinner: checkForWinner, switchCurrentPlayer: switchCurrentPlayer, isMinGamePieceCountReached: isMinGamePieceCountReached(), text: "L", enabled: !isGameWon() && !isBotMove(), moveGridX: -1, moveGridY: 0, gridStartX: $gridStartX, gridStartY: $gridStartY)
                         Spacer()
                             .frame(width: 75)
-                        GridMoveButtonView(isValidGridMove: isValidGridMove, checkForWinner: checkForWinner, switchCurrentPlayer: switchCurrentPlayer, isMinGamePieceCountReached: isMinGamePieceCountReached(), text: "R", enabled: !isGameWon() || isBotMove(), moveGridX: 1, moveGridY: 0, gridStartX: $gridStartX, gridStartY: $gridStartY)
+                        GridMoveButtonView(isValidGridMove: isValidGridMove, checkForWinner: checkForWinner, switchCurrentPlayer: switchCurrentPlayer, isMinGamePieceCountReached: isMinGamePieceCountReached(), text: "R", enabled: !isGameWon() && !isBotMove(), moveGridX: 1, moveGridY: 0, gridStartX: $gridStartX, gridStartY: $gridStartY)
                     }.frame(width: 260)
                     HStack() {
-                        GridMoveButtonView(isValidGridMove: isValidGridMove, checkForWinner: checkForWinner, switchCurrentPlayer: switchCurrentPlayer, isMinGamePieceCountReached: isMinGamePieceCountReached(), text: "DL", enabled: !isGameWon() || isBotMove(), moveGridX: -1, moveGridY: 1, gridStartX: $gridStartX, gridStartY: $gridStartY)
-                        GridMoveButtonView(isValidGridMove: isValidGridMove, checkForWinner: checkForWinner, switchCurrentPlayer: switchCurrentPlayer, isMinGamePieceCountReached: isMinGamePieceCountReached(), text: "D", enabled: !isGameWon() || isBotMove(), moveGridX: 0, moveGridY: 1, gridStartX: $gridStartX, gridStartY: $gridStartY)
-                        GridMoveButtonView(isValidGridMove: isValidGridMove, checkForWinner: checkForWinner, switchCurrentPlayer: switchCurrentPlayer, isMinGamePieceCountReached: isMinGamePieceCountReached(), text: "DR", enabled: !isGameWon() || isBotMove(), moveGridX: 1, moveGridY: 1, gridStartX: $gridStartX, gridStartY: $gridStartY)
+                        GridMoveButtonView(isValidGridMove: isValidGridMove, checkForWinner: checkForWinner, switchCurrentPlayer: switchCurrentPlayer, isMinGamePieceCountReached: isMinGamePieceCountReached(), text: "DL", enabled: !isGameWon() && !isBotMove(), moveGridX: -1, moveGridY: 1, gridStartX: $gridStartX, gridStartY: $gridStartY)
+                        GridMoveButtonView(isValidGridMove: isValidGridMove, checkForWinner: checkForWinner, switchCurrentPlayer: switchCurrentPlayer, isMinGamePieceCountReached: isMinGamePieceCountReached(), text: "D", enabled: !isGameWon() && !isBotMove(), moveGridX: 0, moveGridY: 1, gridStartX: $gridStartX, gridStartY: $gridStartY)
+                        GridMoveButtonView(isValidGridMove: isValidGridMove, checkForWinner: checkForWinner, switchCurrentPlayer: switchCurrentPlayer, isMinGamePieceCountReached: isMinGamePieceCountReached(), text: "DR", enabled: !isGameWon() && !isBotMove(), moveGridX: 1, moveGridY: 1, gridStartX: $gridStartX, gridStartY: $gridStartY)
                     }
                 }.padding(.top, 20)
             } else {
@@ -100,12 +109,23 @@ struct TicTacTwoView: View {
             
             Spacer()
             
-            Button("Reset Game", action: resetGame)
-                .foregroundColor(.white)
-                .padding(.vertical)
-                .frame(maxWidth: .infinity)
-                .background(Color.blue)
-                .cornerRadius(10)
+            if !isBotMove() && !isGameWon() {
+                Button("Save Game", action: createSaveGame)
+                    .foregroundColor(.white)
+                    .padding(.vertical)
+                    .frame(maxWidth: .infinity)
+                    .background(Color.blue)
+                    .cornerRadius(10)
+            }
+            if !isBotMove() || isGameWon() {
+                Button("Reset Game", action: resetGame)
+                    .foregroundColor(.white)
+                    .padding(.vertical)
+                    .frame(maxWidth: .infinity)
+                    .background(Color.blue)
+                    .cornerRadius(10)
+            }
+            
         }
         .padding()
         .onAppear() {
@@ -228,6 +248,18 @@ struct TicTacTwoView: View {
         let gridStartYAfterMove = gridStartY + moveGridY
         return gridStartXAfterMove >= 0 && gridStartXAfterMove <= 2 &&
         gridStartYAfterMove >= 0 && gridStartYAfterMove <= 2
+    }
+    
+    private func createSaveGame() {
+        let newItem = SaveGame(
+            timestamp: Date(),
+            board: board,
+            currentPlayer: currentPlayer,
+            gridStartX: gridStartX,
+            gridStartY: gridStartY,
+            gameType: gameType
+        )
+        modelContext.insert(newItem)
     }
 }
 

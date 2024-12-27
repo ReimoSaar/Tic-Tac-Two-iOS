@@ -1,6 +1,10 @@
 import SwiftUI
+import SwiftData
 
 struct MenuView: View {
+    @Environment(\.modelContext) private var modelContext
+    @Query private var saveGames: [SaveGame]
+    
     @State var menuState: MenuState = .menuInitial
     
     let width: CGFloat = 150
@@ -27,11 +31,15 @@ struct MenuView: View {
                     MenuButtonView(action: {menuState = .menuSettings}, text: "Settings")
                     MenuButtonView(action: {menuState = .menuLeaderboard}, text: "Leaderboard")
                 case .menuNewGame:
-                    RedirectButtonView(text: "Player vs Player", gameType: .singlePlayer)
-                    RedirectButtonView(text: "Player vs Ai", gameType: .playerVsAi)
-                    RedirectButtonView(text: "Ai vs Ai", gameType: .aiVsAi)
+                    StartNewGameButtonView(text: "Player vs Player", gameType: .singlePlayer)
+                    StartNewGameButtonView(text: "Player vs Ai", gameType: .playerVsAi)
+                    StartNewGameButtonView(text: "Ai vs Ai", gameType: .aiVsAi)
                 case .menuLoadGame:
-                    Text("Load game")
+                    ScrollView(.vertical) {
+                        ForEach(saveGames) { saveGame in
+                            LoadGameButtonView(saveGame: saveGame)
+                        }
+                    }
                 case .menuSettings:
                     Text("Settings")
                 case .menuLeaderboard:
@@ -61,7 +69,7 @@ struct MenuView: View {
         }
     }
     
-    struct RedirectButtonView: View {
+    struct StartNewGameButtonView: View {
         let text: String
         let gameType: GameType
         
@@ -73,8 +81,43 @@ struct MenuView: View {
             })
         }
     }
+    
+    struct LoadGameButtonView: View {
+        let saveGame: SaveGame
+        
+        var body: some View {
+            let formatter = DateFormatter();
+            formatter.dateFormat = "MM-dd-yyyy HH:mm"
+            
+            return Button(action: {}, label: {
+                NavigationLink(destination: TicTacTwoView(gameType: saveGame.gameType, saveGame: saveGame), label: {
+                    ZStack {
+                        RoundedRectangle(cornerRadius: 10)
+                            .foregroundColor(
+                                .yellow
+                            )
+                            .frame(width: 350, height: 50)
+                        VStack() {
+                            Text("Timestamp: \(formatter.string(from: saveGame.timestamp))")
+                                .font(.title2)
+                            Text("Game Type: \(saveGame.gameType)")
+                        }.tint(.black)
+                    }
+                })
+            })
+        }
+    }
+    
+    private func deleteItems(offsets: IndexSet) {
+        withAnimation {
+            for index in offsets {
+                modelContext.delete(saveGames[index])
+            }
+        }
+    }
 }
 
 #Preview {
     MenuView()
+        .modelContainer(for: SaveGame.self, inMemory: true)
 }

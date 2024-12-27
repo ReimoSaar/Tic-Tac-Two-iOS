@@ -5,7 +5,7 @@ import SwiftData
 struct tic_tac_twoApp: App {
     var sharedModelContainer: ModelContainer = {
         let schema = Schema([
-            Item.self,
+            SaveGame.self,
         ])
         let modelConfiguration = ModelConfiguration(schema: schema, isStoredInMemoryOnly: false)
 
@@ -18,7 +18,7 @@ struct tic_tac_twoApp: App {
 
     var body: some Scene {
         WindowGroup {
-            ContentView()
+            MenuView()
         }
         .modelContainer(sharedModelContainer)
     }
