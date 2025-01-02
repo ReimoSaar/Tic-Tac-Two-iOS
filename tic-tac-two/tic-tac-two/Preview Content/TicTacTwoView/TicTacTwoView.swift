@@ -241,18 +241,18 @@ struct TicTacTwoView: View {
                 VStack() {
                     HStack() {
                         GridMoveButtonView(isValidGridMove: isValidGridMove, checkForWinner: checkForWinner, switchCurrentPlayer: switchCurrentPlayer, isMinGamePieceCountReached: isMinGamePieceCountReached, text: "UL", enabled: enabled, moveGridX: -1, moveGridY: -1, gridStartX: $gridStartX, gridStartY: $gridStartY)
-                        GridMoveButtonView(isValidGridMove: isValidGridMove, checkForWinner: checkForWinner, switchCurrentPlayer: switchCurrentPlayer, isMinGamePieceCountReached: isMinGamePieceCountReached, text: "U", enabled: enabled, moveGridX: 0, moveGridY: -1, gridStartX: $gridStartX, gridStartY: $gridStartY)
-                        GridMoveButtonView(isValidGridMove: isValidGridMove, checkForWinner: checkForWinner, switchCurrentPlayer: switchCurrentPlayer, isMinGamePieceCountReached: isMinGamePieceCountReached, text: "UR", enabled: enabled, moveGridX: 1, moveGridY: -1, gridStartX: $gridStartX, gridStartY: $gridStartY)
+                        GridMoveButtonView(isValidGridMove: isValidGridMove, checkForWinner: checkForWinner, switchCurrentPlayer: switchCurrentPlayer, isMinGamePieceCountReached: isMinGamePieceCountReached, text: "U", enabled: enabled, moveGridX: -1, moveGridY: 0, gridStartX: $gridStartX, gridStartY: $gridStartY)
+                        GridMoveButtonView(isValidGridMove: isValidGridMove, checkForWinner: checkForWinner, switchCurrentPlayer: switchCurrentPlayer, isMinGamePieceCountReached: isMinGamePieceCountReached, text: "UR", enabled: enabled, moveGridX: -1, moveGridY: 1, gridStartX: $gridStartX, gridStartY: $gridStartY)
                     }
                     HStack() {
-                        GridMoveButtonView(isValidGridMove: isValidGridMove, checkForWinner: checkForWinner, switchCurrentPlayer: switchCurrentPlayer, isMinGamePieceCountReached: isMinGamePieceCountReached, text: "L", enabled: enabled, moveGridX: -1, moveGridY: 0, gridStartX: $gridStartX, gridStartY: $gridStartY)
+                        GridMoveButtonView(isValidGridMove: isValidGridMove, checkForWinner: checkForWinner, switchCurrentPlayer: switchCurrentPlayer, isMinGamePieceCountReached: isMinGamePieceCountReached, text: "L", enabled: enabled, moveGridX: 0, moveGridY: -1, gridStartX: $gridStartX, gridStartY: $gridStartY)
                         Spacer()
                             .frame(width: 75)
-                        GridMoveButtonView(isValidGridMove: isValidGridMove, checkForWinner: checkForWinner, switchCurrentPlayer: switchCurrentPlayer, isMinGamePieceCountReached: isMinGamePieceCountReached, text: "R", enabled: enabled, moveGridX: 1, moveGridY: 0, gridStartX: $gridStartX, gridStartY: $gridStartY)
+                        GridMoveButtonView(isValidGridMove: isValidGridMove, checkForWinner: checkForWinner, switchCurrentPlayer: switchCurrentPlayer, isMinGamePieceCountReached: isMinGamePieceCountReached, text: "R", enabled: enabled, moveGridX: 0, moveGridY: 1, gridStartX: $gridStartX, gridStartY: $gridStartY)
                     }.frame(width: 260)
                     HStack() {
-                        GridMoveButtonView(isValidGridMove: isValidGridMove, checkForWinner: checkForWinner, switchCurrentPlayer: switchCurrentPlayer, isMinGamePieceCountReached: isMinGamePieceCountReached, text: "DL", enabled: enabled, moveGridX: -1, moveGridY: 1, gridStartX: $gridStartX, gridStartY: $gridStartY)
-                        GridMoveButtonView(isValidGridMove: isValidGridMove, checkForWinner: checkForWinner, switchCurrentPlayer: switchCurrentPlayer, isMinGamePieceCountReached: isMinGamePieceCountReached, text: "D", enabled: enabled, moveGridX: 0, moveGridY: 1, gridStartX: $gridStartX, gridStartY: $gridStartY)
+                        GridMoveButtonView(isValidGridMove: isValidGridMove, checkForWinner: checkForWinner, switchCurrentPlayer: switchCurrentPlayer, isMinGamePieceCountReached: isMinGamePieceCountReached, text: "DL", enabled: enabled, moveGridX: 1, moveGridY: -1, gridStartX: $gridStartX, gridStartY: $gridStartY)
+                        GridMoveButtonView(isValidGridMove: isValidGridMove, checkForWinner: checkForWinner, switchCurrentPlayer: switchCurrentPlayer, isMinGamePieceCountReached: isMinGamePieceCountReached, text: "D", enabled: enabled, moveGridX: 1, moveGridY: 0, gridStartX: $gridStartX, gridStartY: $gridStartY)
                         GridMoveButtonView(isValidGridMove: isValidGridMove, checkForWinner: checkForWinner, switchCurrentPlayer: switchCurrentPlayer, isMinGamePieceCountReached: isMinGamePieceCountReached, text: "DR", enabled: enabled, moveGridX: 1, moveGridY: 1, gridStartX: $gridStartX, gridStartY: $gridStartY)
                     }
                 }
@@ -335,5 +335,5 @@ struct TicTacTwoView: View {
 }
 
 #Preview {
-    TicTacTwoView(gameType: .playerVsAi)
+    TicTacTwoView(gameType: .singlePlayer)
 }

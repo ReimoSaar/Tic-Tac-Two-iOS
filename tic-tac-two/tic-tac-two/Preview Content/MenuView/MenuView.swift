@@ -30,8 +30,7 @@ struct MenuView: View {
                 case .menuInitial:
                     MenuButtonView(action: {menuState = .menuNewGame}, text: "New Game")
                     MenuButtonView(action: {menuState = .menuLoadGame}, text: "Load Game")
-                    MenuButtonView(action: {menuState = .menuSettings}, text: "Settings")
-                    MenuButtonView(action: {menuState = .menuLeaderboard}, text: "Leaderboard")
+                    SettingsButtonView()
                 case .menuNewGame:
                     StartNewGameButtonView(text: "Player vs Player", gameType: .singlePlayer)
                     StartNewGameButtonView(text: "Player vs Ai", gameType: .playerVsAi)
@@ -44,8 +43,6 @@ struct MenuView: View {
                     }
                 case .menuSettings:
                     Text("Settings")
-                case .menuLeaderboard:
-                    Text("Leaderboard")
                 }
                 
                 if (menuState != .menuInitial) {
@@ -66,8 +63,6 @@ struct MenuView: View {
             return "Load Game"
         case .menuSettings:
             return "Settings"
-        case .menuLeaderboard:
-            return "Leaderboard"
         }
     }
     
@@ -105,6 +100,16 @@ struct MenuView: View {
                             Text("Game Type: \(saveGame.gameType)")
                         }.tint(.black)
                     }
+                })
+            })
+        }
+    }
+    
+    struct SettingsButtonView: View {
+        var body: some View {
+            Button(action: {}, label: {
+                NavigationLink(destination: SettingsView(), label: {
+                    MenuButtonContentView(text: "Settings")
                 })
             })
         }

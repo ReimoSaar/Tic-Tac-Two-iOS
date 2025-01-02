@@ -17,6 +17,9 @@ struct BoardTileView: View {
     @Binding var selectedGamePieceX: Int?
     @Binding var selectedGamePieceY: Int?
     
+    @AppStorage("xGamePieceColor") private var xGamePieceColor = Color.red.description
+    @AppStorage("oGamePieceColor") private var oGamePieceColor = Color.blue.description
+    
     let size: CGFloat = 50
     
     var body: some View {
@@ -46,9 +49,9 @@ struct BoardTileView: View {
         }
         let existingGamePiece: Player? = board[row][col]
         if (existingGamePiece == .x) {
-            return .red
+            return getColorFromString(color: xGamePieceColor)
         } else if (existingGamePiece == .o) {
-            return .blue
+            return getColorFromString(color: oGamePieceColor)
         } else if (isInGrid()) {
             return .mint
         }
@@ -87,6 +90,23 @@ struct BoardTileView: View {
                 selectedGamePieceX = nil
                 selectedGamePieceY = nil
             }
+        }
+    }
+    
+    func getColorFromString(color: String) -> Color {
+        let xGamePieceColors = [Color.red.description, Color.yellow.description]
+        let oGamePieceColors = [Color.blue.description, Color.purple.description]
+        return switch color {
+        case Color.red.description:
+                .red
+        case Color.yellow.description:
+                .yellow
+        case Color.blue.description:
+                .blue
+        case Color.purple.description:
+                .purple
+        default:
+                .white
         }
     }
 }

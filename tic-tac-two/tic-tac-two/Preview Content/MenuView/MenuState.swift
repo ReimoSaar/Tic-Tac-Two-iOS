@@ -3,5 +3,4 @@ enum MenuState {
     case menuNewGame
     case menuLoadGame
     case menuSettings
-    case menuLeaderboard
 }
