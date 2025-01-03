@@ -4,6 +4,9 @@ import SwiftData
 struct MenuView: View {
     @Environment(\.modelContext) private var modelContext
     @Environment(\.verticalSizeClass) var verticalSizeClass
+    @AppStorage(Constants.playerVsPlayerCountKey) private var playerVsPlayerCount = 0
+    @AppStorage(Constants.playerVsAiCountKey) private var playerVsAiCount = 0
+    @AppStorage(Constants.aiVsAiCountKey) private var aiVsAiCount = 0
     
     @Query private var saveGames: [SaveGame]
     
@@ -31,6 +34,8 @@ struct MenuView: View {
                     MenuButtonView(action: {menuState = .menuNewGame}, text: "New Game")
                     MenuButtonView(action: {menuState = .menuLoadGame}, text: "Load Game")
                     SettingsButtonView()
+                    MenuButtonView(action: {menuState = .menuStats}, text: "Stats")
+                    
                 case .menuNewGame:
                     StartNewGameButtonView(text: "Player vs Player", gameType: .singlePlayer)
                     StartNewGameButtonView(text: "Player vs Ai", gameType: .playerVsAi)
@@ -43,6 +48,10 @@ struct MenuView: View {
                     }
                 case .menuSettings:
                     Text("Settings")
+                case .menuStats:
+                    Text("Player Vs Player games played: " + String(playerVsPlayerCount))
+                    Text("Player Vs Ai games played: " + String(playerVsAiCount))
+                    Text("Ai Vs Ai games played: " + String(aiVsAiCount))
                 }
                 
                 if (menuState != .menuInitial) {
@@ -63,6 +72,8 @@ struct MenuView: View {
             return "Load Game"
         case .menuSettings:
             return "Settings"
+        case .menuStats:
+            return "Stats"
         }
     }
     

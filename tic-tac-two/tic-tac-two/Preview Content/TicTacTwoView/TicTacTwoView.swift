@@ -3,6 +3,9 @@ import SwiftUI
 struct TicTacTwoView: View {
     @Environment(\.modelContext) private var modelContext
     @Environment(\.verticalSizeClass) var verticalSizeClass
+    @AppStorage(Constants.playerVsPlayerCountKey) private var playerVsPlayerCount = 0
+    @AppStorage(Constants.playerVsAiCountKey) private var playerVsAiCount = 0
+    @AppStorage(Constants.aiVsAiCountKey) private var aiVsAiCount = 0
     
     let gameType: GameType
     
@@ -84,6 +87,16 @@ struct TicTacTwoView: View {
             }
             if xWon && oWon {
                 break
+            }
+        }
+        
+        if xWon || oWon {
+            if gameType == .singlePlayer {
+                playerVsPlayerCount += 1
+            } else if gameType == .playerVsAi {
+                playerVsAiCount += 1
+            } else if gameType == .aiVsAi {
+                aiVsAiCount += 1
             }
         }
         

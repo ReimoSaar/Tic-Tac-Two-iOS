@@ -17,8 +17,8 @@ struct BoardTileView: View {
     @Binding var selectedGamePieceX: Int?
     @Binding var selectedGamePieceY: Int?
     
-    @AppStorage("xGamePieceColor") private var xGamePieceColor = Color.red.description
-    @AppStorage("oGamePieceColor") private var oGamePieceColor = Color.blue.description
+    @AppStorage(Constants.xGamePieceColorKey) private var xGamePieceColor = Color.red.description
+    @AppStorage(Constants.oGamePieceColorKey) private var oGamePieceColor = Color.blue.description
     
     let size: CGFloat = 50
     

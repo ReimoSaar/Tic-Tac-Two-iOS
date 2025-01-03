@@ -3,8 +3,8 @@ import SwiftUI
 struct SettingsView: View {
     @AppStorage("showPreview") private var showPreview = true
     @AppStorage("fontSize") private var fontSize = 12.0
-    @AppStorage("xGamePieceColor") private var xGamePieceColor = Color.red.description
-    @AppStorage("oGamePieceColor") private var oGamePieceColor = Color.blue.description
+    @AppStorage(Constants.xGamePieceColorKey) private var xGamePieceColor = Color.red.description
+    @AppStorage(Constants.oGamePieceColorKey) private var oGamePieceColor = Color.blue.description
     let xGamePieceColors = [Color.red.description, Color.yellow.description]
     let oGamePieceColors = [Color.blue.description, Color.purple.description]
 
